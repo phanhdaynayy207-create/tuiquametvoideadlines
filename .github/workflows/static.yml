@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VNU Health - FINAL PROTOTYPE</title>
+    <style>
+        /* CSS CHUNG */
+        :root {
+            --primary-pastel: #ffc0cb; 
+            --secondary-dark: #8b0000; 
+            --text-color: #333;
+            --bg-light: #f4f4f9;
+            --card-bg: white;
+            --link-color: #dc3545; 
+        }
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        /* STYLES CHO CÁC MÀN HÌNH */
+        #login-screen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        #dashboard-screen, #record-screen {
+            display: none; /* Ban đầu ẩn Dashboard và Record */
+        }
+        
+        /* LOGIN STYLES */
+        .login-container {
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        .login-button {
+            background-color: var(--primary-pastel);
+            color: var(--secondary-dark);
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            width: 100%;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+
+        /* DASHBOARD STYLES */
+        .header {
+            background-color: var(--primary-pastel);
+            color: var(--secondary-dark);
+            padding: 20px 5%;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .dashboard-grid {
+            padding: 30px 5%;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            cursor: pointer; /* Thêm con trỏ cho card có chức năng */
+        }
+
+        /* RECORD STYLES */
+        .record-container {
+            width: 90%;
+            max-width: 900px;
+            margin: 30px auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+        #patient-info {
+            border: 2px solid #ffb4c3;
+            background-color: #fff0f5;
+            padding: 15px;
+            margin-bottom: 25px;
+            border-radius: 8px;
+            display: none;
+        }
+        .history-item {
+            border-left: 3px solid var(--secondary-dark);
+            padding-left: 10px;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+        .back-link-record a {
+            color: #007bff;
+            cursor: pointer;
+        }
+        .form-actions {
+            text-align: right;
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+        .save-button {
+            background-color: var(--primary-pastel);
+            color: var(--secondary-dark);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-container">
+            <h2>ĐĂNG NHẬP HỆ THỐNG Y TẾ VNU</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="maBenNhan">Mã Bệnh Nhân (Mã số SV)</label>
+                    <input type="text" id="maBenNhan" required placeholder="Nhập mã SV (Mẫu: SV001)">
+                </div>
+                <div class="form-group">
+                    <label for="matKhau">Mật Khẩu</label>
+                    <input type="password" id="matKhau" required placeholder="Nhập mật khẩu (Mẫu: 123456)">
+                </div>
+                <button type="submit" class="login-button">Đăng Nhập</button>
+            </form>
+            <p id="loginMessage" style="margin-top: 15px; color: var(--secondary-dark); font-weight: bold;"></p>
+        </div>
+    </div>
+
+    <div id="dashboard-screen">
+        <div class="header">
+            <h1>VNU HEALTH - DASHBOARD</h1>
+            <button class="logout-btn" onclick="logout()">Đăng Xuất</button>
+        </div>
+
+        <div class="welcome-msg">
+            Chào mừng, Bệnh nhân <span id="displayPatientName">...</span> (<span id="displayPatientID">SV000</span>).
+        </div>
+
+        <div class="dashboard-grid">
+            
+            <div class="card" onclick="showRecordScreen()">
+                <h3>📝 Quản lý Hồ sơ</h3>
+                <p>Truy cập, xem hoặc tạo hồ sơ bệnh án mới của bạn.</p>
+                <a href="javascript:void(0)">▶️ Đi đến Hồ sơ</a> 
+            </div>
+            
+            <div class="card">
+                <h3>🧠 Tư vấn Tâm lý</h3>
+                <p>Đặt lịch gặp bác sĩ chuyên khoa để tư vấn sức khỏe tinh thần và stress học tập.</p>
+                <a href="#">▶️ Đặt lịch ngay</a>
+            </div>
+            
+            <div class="card">
+                <h3>🆘 Sơ Cứu Nhanh</h3>
+                <p>Các bước xử lý tức thời cho các tình huống khẩn cấp (gãy xương, ngất xỉu).</p>
+                <a href="sơ_cứu_khẩn_cấp.html">▶️ Xem Hướng dẫn</a>
+            </div>
+            
+            <div class="card emergency-card" style="grid-column: 1 / -1; background-color: var(--link-color); color: white; text-align: center;">
+                <h3>🚨 CẤP CỨU KHẨN CẤP TẠI HÒA LẠC</h3>
+                <p style="font-size: 2em; margin: 10px 0;">024 3578 9000</p>
+                <a href="tel:02435789000" style="color: yellow; font-size: 1.5em;">GỌI NGAY</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="record-screen">
+        <div class="header">
+            <h1>HỒ SƠ BỆNH ÁN</h1>
+            <button class="logout-btn" onclick="logout()">Đăng Xuất</button>
+        </div>
+        <div class="record-container">
+            <p style="text-align: center;">Chi tiết lần khám và điều trị của bệnh nhân VNU</p>
+            
+            <div id="patient-info">
+                <h3>Thông tin Bệnh nhân (Mẫu: SV001)</h3>
+                <p><strong>Tên Bệnh nhân:</strong> <span id="p_name">...</span> | <strong>Khoa/Lớp:</strong> <span id="p_class">...</span></p>
+                <hr style="border: 0; border-top: 1px solid #ccc;">
+                <h4>Lịch sử Khám bệnh (Giả định)</h4>
+                <div id="p_history">Không có hồ sơ cũ.</div>
+            </div>
+            
+            <form id="recordForm">
+                <div class="form-group">
+                    <label for="maBenNhanRecord">Mã Bệnh Nhân (Mã số SV)</label>
+                    <input type="text" id="maBenNhanRecord" required placeholder="Nhập mã sinh viên (VD: SV001) để tra cứu lịch sử" value="">
+                </div>
+
+                <div class="form-group">
+                    <label for="recordID">Mã Hồ Sơ (Tự động)</label>
+                    <input type="text" id="recordID" disabled value="">
+                </div>
+
+                <div class="form-group">
+                    <label for="ngayKham">Ngày Khám</label>
+                    <input type="date" id="ngayKham" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="chanDoan">Chẩn Đoán</label>
+                    <textarea id="chanDoan" required placeholder="Ghi rõ tình trạng sức khỏe, nguyên nhân, và kết luận"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="bacSi">Bác Sĩ Phụ Trách</label>
+                    <input type="text" id="bacSi" required placeholder="Ví dụ: BS. Nguyễn Văn A">
+                </div>
+
+                <div class="form-group">
+                    <label for="ghiChu">Ghi Chú & Kế hoạch Điều trị</label>
+                    <textarea id="ghiChu" placeholder="Kê đơn thuốc, lời khuyên, hoặc ghi chú chuyển viện (nếu có)"></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <div class="back-link-record" style="float: left; margin-top: 5px; font-size: 1em;"><a href="javascript:void(0)" onclick="showDashboardScreen()">Quay lại Dashboard</a></div>
+                    <button type="submit" class="save-button">LƯU HỒ SƠ</button>
+                </div>
+            </form>
+            <p id="recordMessage" style="text-align: center; margin-top: 20px; font-weight: bold;"></p>
+        </div>
+    </div>
+
+    <script>
+        // DỮ LIỆU GIẢ ĐỊNH (LOGIN)
+        const DUMMY_USER = {
+            id: 'SV001',
+            password: '123456',
+            name: 'Trần Thanh Mai',
+            role: 'Patient'
+        };
+        
+        // DỮ LIỆU GIẢ ĐỊNH (HỒ SƠ BỆNH ÁN)
+        const DUMMY_RECORDS = {
+            'SV001': {
+                name: 'Trần Thanh Mai',
+                class: 'KTXH K67',
+                history: [
+                    { date: '05/11/2025', diagnosis: 'Căng thẳng học đường mức độ 1, thiếu ngủ.', doctor: 'BS. Bùi Minh' },
+                    { date: '12/03/2025', diagnosis: 'Sơ cứu chấn thương gãy ngón tay (do chơi thể thao).', doctor: 'Y tá Thu' }
+                ]
+            }
+        };
+
+        // --- HÀM CHUYỂN MÀN HÌNH ---
+        
+        function hideAllScreens() {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('dashboard-screen').style.display = 'none';
+            document.getElementById('record-screen').style.display = 'none';
+        }
+
+        function showDashboardScreen() {
+            hideAllScreens();
+            document.getElementById('dashboard-screen').style.display = 'block';
+        }
+
+        function showRecordScreen() {
+            hideAllScreens();
+            document.getElementById('record-screen').style.display = 'block';
+            
+            // Tự động điền Mã SV nếu đã đăng nhập
+            const loggedInID = localStorage.getItem('patientID');
+            if(loggedInID) {
+                document.getElementById('maBenNhanRecord').value = loggedInID;
+                // Kích hoạt logic tra cứu lịch sử ngay khi màn hình hiện ra
+                loadPatientHistory(loggedInID);
+            }
+             // Thiết lập ngày khám mặc định
+            document.getElementById('ngayKham').valueAsDate = new Date();
+        }
+        
+        // --- LOGIC ĐĂNG NHẬP ---
+        document.getElementById('loginForm').addEventListener('submit', function(event) {
+            event.preventDefault(); 
+            const maBenNhan = document.getElementById('maBenNhan').value.trim();
+            const matKhau = document.getElementById('matKhau').value.trim();
+            const messageElement = document.getElementById('loginMessage');
+
+            if (maBenNhan === DUMMY_USER.id && matKhau === DUMMY_USER.password) {
+                messageElement.textContent = 'Đăng nhập thành công! Đang chuyển...';
+                
+                localStorage.setItem('patientID', DUMMY_USER.id);
+                localStorage.setItem('patientName', DUMMY_USER.name);
+                
+                document.getElementById('displayPatientID').textContent = DUMMY_USER.id;
+                document.getElementById('displayPatientName').textContent = DUMMY_USER.name;
+
+                setTimeout(showDashboardScreen, 1000); 
+
+            } else {
+                messageElement.textContent = 'Mã SV hoặc Mật khẩu không đúng. (Mẫu: SV001 / 123456)';
+            }
+        });
+
+        // --- LOGIC ĐĂNG XUẤT ---
+        function logout() {
+            localStorage.removeItem('patientID');
+            localStorage.removeItem('patientName');
+            document.getElementById('loginForm').reset();
+            hideAllScreens();
+            document.getElementById('login-screen').style.display = 'flex';
+            document.getElementById('loginMessage').textContent = 'Bạn đã đăng xuất.';
+        }
+        
+        // --- LOGIC TẢI LỊCH SỬ BỆNH ÁN ---
+        function loadPatientHistory(id) {
+            const historyContainer = document.getElementById('p_history');
+            const patientInfoDiv = document.getElementById('patient-info');
+
+            if (id === 'SV001') {
+                const data = DUMMY_RECORDS[id];
+                
+                document.getElementById('p_name').textContent = data.name;
+                document.getElementById('p_class').textContent = data.class;
+                
+                historyContainer.innerHTML = data.history.map(item => `
+                    <div class="history-item">
+                        <strong>Ngày: ${item.date}</strong><br>
+                        <em>Chẩn đoán: ${item.diagnosis}</em><br>
+                        Bác sĩ: ${item.doctor}
+                    </div>
+                `).join('');
+
+                patientInfoDiv.style.display = 'block';
+                document.getElementById('recordID').value = 'REC-' + Math.floor(Math.random() * 10000) + '-' + id;
+
+            } else {
+                patientInfoDiv.style.display = 'none';
+                historyContainer.innerHTML = 'Không tìm thấy hồ sơ. Vui lòng nhập SV001.';
+                document.getElementById('recordID').value = '';
+            }
+        }
+
+        // Kích hoạt tra cứu khi nhập Mã Bệnh nhân trên màn hình Record
+        document.getElementById('maBenNhanRecord').addEventListener('blur', function() {
+            loadPatientHistory(this.value.trim());
+        });
+
+        // DUMMY SUBMISSION LOGIC cho form Record
+        document.getElementById('recordForm').addEventListener('submit', function(event) {
+            event.preventDefault(); 
+            document.getElementById('recordMessage').textContent = 'Hồ sơ mới đã được LƯU thành công vào Hệ thống (Chức năng giả lập).';
+            
+            setTimeout(() => {
+                document.getElementById('recordMessage').textContent = '';
+            }, 3000);
+        });
+
+        // --- KIỂM TRA PHIÊN KHỞI ĐỘNG ---
+        (function checkSession() {
+            const patientID = localStorage.getItem('patientID');
+            const patientName = localStorage.getItem('patientName');
+            if (patientID && patientName) {
+                document.getElementById('displayPatientID').textContent = patientID;
+                document.getElementById('displayPatientName').textContent = patientName;
+                showDashboardScreen(); // Nếu có session, hiển thị Dashboard
+            }
+        })();
+    </script>
+</body>
+</html>
